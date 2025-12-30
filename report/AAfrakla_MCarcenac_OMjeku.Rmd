@@ -1,0 +1,119 @@
+---
+title: "ACP joueurs de rugby : \n AAfrakla_MCarcenac_OMjeku"
+author: "MJEKU Olti, AFRAKLA Alae Ddine, CARCENAC Mathis"
+date: ""
+output: 
+  html_document: 
+    toc: yes
+  pdf_document: 
+    toc: yes
+---
+
+<style type="text/css">
+  body{
+  font-size: 13pt;
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# 1) Chargement des données
+
+
+```{r}
+RUGBY = read.csv("http://www.math.univ-toulouse.fr/~ferraty/DATA/rugby.csv", row.names = 1, stringsAsFactors=TRUE)
+```
+
+
+# 2) Affichage du résumé des données
+
+```{r}
+summary(RUGBY)
+```
+On a donc à disposition 8 variables quantitatives décrivant le gabarit et la performances des 29 joueurs, ainsi que 2 variable qualitative soit pack et position, utilisée comme variables supplémentaire pour l’ACP.
+
+
+# 3) Réalisation de l'ACP SANS représentation des individus et variables
+
+```{r}
+library(FactoMineR)
+res.pca = PCA(RUGBY, quali.sup = 1:2, graph = FALSE)
+```
+# 4) Décroissance des inerties : combien d'axes doit-on retenir pour réaliser l'ACP?
+
+```{r}
+res.pca$eig
+barplot(res.pca$eig[,2],names.arg = 1:nrow(res.pca$eig),xlab = "Axes",ylab = "Pourcentage d'inertie", main = "Décroissance des inerties")
+```
+
+On observe que les deux premiers axes concentrent l’essentiel de l’inertie (le 1er largement dominant et le 2eme nettement au-dessus des suivants avec un pourcentage cumulé supérieur strict à 60 % soit environ 76,47 % à eux deux.
+
+Comme on a environ 76,5 % de l’inertie totale est associée au plan principal (axes 1 et 2), la représentation des individus et des variables sur ce plan est assez fidèle.
+
+On retient donc les deux premiers axes (F1 et F2) pour analyser l’ACP.
+
+# 5) Représentation des individus
+
+```{r}
+plot.PCA(res.pca)
+plot.PCA(res.pca,select = "contrib 10",title ='Représentation des individus',habillage = "position",cex = 0.8, cex.main = 1.3, cex.axis = 1.2)
+```
+
+# 6) Représentation des variables
+
+```{r}
+plot.PCA(res.pca,choix='var',cex=1,cex.main=1,cex.axis=1.1,title="Cercle des corrélations")
+```
+
+
+# 7) Interprétation de l'axe 1
+
+## Variables liées sur F1 
+
+Fortement positivement corrélées : club_match, club_V, club_points, other_match, other_V, other_points.
+Aucune variable fortement négative sur F1 de plus nous pouvons dire taille et poids sont quasi orthogonales à F1 donc ils ne construisent pas cet axe.
+
+Cette intérprétation est confirmable en lisant les sorties numériques de la colonne "Dim 1"
+
+## Lecture des individues sur F1
+
+F1 oppose des profils à fort volume et efficacité de jeu (matchs, victoires, points élevés) à des profils aux statistiques plus faibles sur ces indicateurs : à droite se trouvent surtout les demis, ouvreurs et arrières (ex. Ramos, Smith2, Slade, Dupont) avec beaucoup de matchs/victoires/points, tandis qu’à gauche apparaissent les avants aux scores plus faibles.
+
+# 8) Interprétation de l'axe 2
+
+## Variables liées sur F2
+
+Fortement positivement corrélées : taille, poids.
+Dans le sens négatif de F2, on retrouve club_points et other_points dans une moindre mesure.
+Les autres variables de matchs/victoires sont presque orthogonales à F2 et ne participent pas à la construction de cet axe.
+
+Cette intérprétation est confirmable en lisant les sorties numériques de la colonne "Dim 2"
+
+## Lecture des individus sur F2
+
+F2 oppose des profils à grand gabarit (en haut : joueurs lourds et grands, notamment poly_avant, 2eme_ligne et pillier) à des profils plus légers mais plus prolifiques en points (en bas : Dupont, Ramos, Smith2 et plusieurs ouvreurs/demis) avec l'ailier.
+
+# 9) Synthèse
+
+Les joueurs situés à l’extrême droite se distinguent par des valeurs élevées en matchs, victoires et points ; ce sont les profils les plus actifs et efficaces sur le terrain. À gauche, on retrouve des joueurs aux statistiques plus faibles sur ces indicateurs. En haut du plan, on observe des joueurs plus grands et plus lourds, davantage marqués par le gabarit et moins prolifiques en points. En bas, se placent des profils plus légers mais plus performants en points, caractéristiques des lignes arrières.
+
+Les ouvertures et demis se distinguent par des profils très performants, ils se situent nettement à droite du plan F1, portés par un grand nombre de matchs et de victoires. Leur position en bas F2 reflète un gabarit plus léger, caractéristique des lignes arrières. Les relanceurs sont aussi en bas-droite mais relativement proche de F1 plutôt que le bas, car ils sont également légers et productifs.
+
+Les centres occupent une zone plus intermédiaire c'est-à-dire souvent proches du centre ou légèrement à droite selon leur implication offensive. Ceux qui participent davantage au score, comme Ahki, se déplacent vers la droite, tandis que d’autres, comme De-Allende, restent plus centraux. Leur gabarit a peu d’influence sur F2.
+
+Les ailiers et certains poly_arrière se retrouvent dans en bas à gauche du plan, ce sont des profils légers, avec un volume et une contribution au score aussi légers.
+
+Les deuxièmes lignes, piliers et poly_avant forment un groupe bien distinct dans la partie haute du plan F2, avec un gabarit élevé donc une taille et un poids importants et généralement un faible volume de points. Leur position sur F1 varie selon leur participation au jeu, certains restent à gauche avec peu de matchs et de points, d’autres se rapprochent du centre ou de la droite lorsqu’ils sont davantage impliqués.
+
+Enfin, les troisièmes lignes se placent plutôt à gauche avec des gabarit varié qui le rapproche du centre mais plus faible que élévé majoritairement.
+
+Ainsi, la droite du plan rassemble les joueurs les plus performants en termes de volume et de points, comme les ouvreurs, demis, relanceurs et certains centres, alors que la gauche concentre les profils moins impliqués offensivement. La partie haute reflète surtout le gabarit élevé des avants et des poly_avant ansi que les 2eme_ligne, tandis que la partie basse réunit les profils plus légers et souvent plus prolifiques au score.
+
+# Annexes
+
+```{r}
+summary(res.pca)
+dimdesc(res.pca)
+```
